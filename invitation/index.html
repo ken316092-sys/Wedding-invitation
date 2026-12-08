@@ -28,9 +28,9 @@
 @keyframes directArrival{from{opacity:1;transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) rotateY(90deg) rotate(var(--rot))}to{opacity:1;transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) rotateY(0deg) rotate(var(--rot))}}
 @media(prefers-reduced-motion:reduce){.stage.arriving .paper{animation:none!important}.envelope.direct-turn .envfront{transition:none!important}}
 
-.trailer-link{display:none;margin:6px auto 0;padding:10px 18px;min-height:44px;font:14px system-ui;color:#684358;background:transparent;border:0;cursor:pointer}
-.stage.intro ~ .trailer-link{display:block}
-.trailer-link span{font-size:12px;color:#786753}
+.trailer-link{display:none;position:absolute;z-index:31;left:50%;top:8.5%;transform:translate(-50%,-50%);padding:8px 16px;min-height:44px;font:500 clamp(18px,2.6vw,20px)/1.4 system-ui;color:#684358;background:transparent;border:0;white-space:nowrap;cursor:pointer}
+.stage.intro > .trailer-link{display:block}
+.trailer-link span{font-size:14px;color:#786753}
 #trailer-dialog{padding:12px;border:1px solid #c7b49e;border-radius:16px;background:#fffaf3;color:#633e58;max-width:94vw;max-height:96dvh;text-align:center}
 #trailer-dialog::backdrop{background:#211a21dc}
 .trailer-head{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-bottom:8px}
@@ -38,7 +38,7 @@
 .trailer-head button{border:0;background:none;color:inherit;min-height:44px;padding:6px 12px;cursor:pointer}
 #trailer-video{display:block;width:min(78vw,48vh,450px);height:auto;aspect-ratio:3/4;background:#211a21;border-radius:6px}
 #trailer-enter{margin-top:10px}
-</style></head><body><main><header><div class="eyebrow">OUR WEDDING INVITATION</div><h1>Vanessa &amp; Ken</h1><div class="date">12 · 12 · 2026</div></header><div class="stage" id="stage" aria-label="婚禮請柬卡片"></div><div class="caption" id="caption" aria-live="polite"></div><p class="hint" id="hint"></p><div class="controls"><button class="control" id="prev">‹ 上一張</button><span class="count" id="count"></span><button class="control primary" id="next">揭開 ›</button></div><button class="trailer-link" id="watch-trailer" aria-haspopup="dialog">▷ 睇婚禮預告 <span>· 16 秒</span></button><div class="dots" id="dots"></div><div class="tools"><button id="zoom">⊕ 放大原卡</button><button id="reset">↺ 重新疊放</button></div></main><div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="放大卡片"><button id="close" aria-label="關閉">×</button><button class="zoomtoggle" id="zoomtoggle">放大</button><img id="large" alt=""></div><dialog id="trailer-dialog" aria-labelledby="trailer-title">
+</style></head><body><main><header><div class="eyebrow">OUR WEDDING INVITATION</div><h1>Vanessa &amp; Ken</h1><div class="date">12 · 12 · 2026</div></header><div class="stage" id="stage" aria-label="婚禮請柬卡片"><button class="trailer-link" id="watch-trailer" aria-haspopup="dialog">▷ 睇婚禮預告 <span>· 16 秒</span></button></div><div class="caption" id="caption" aria-live="polite"></div><p class="hint" id="hint"></p><div class="controls"><button class="control" id="prev">‹ 上一張</button><span class="count" id="count"></span><button class="control primary" id="next">揭開 ›</button></div><div class="dots" id="dots"></div><div class="tools"><button id="zoom">⊕ 放大原卡</button><button id="reset">↺ 重新疊放</button></div></main><div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="放大卡片"><button id="close" aria-label="關閉">×</button><button class="zoomtoggle" id="zoomtoggle">放大</button><img id="large" alt=""></div><dialog id="trailer-dialog" aria-labelledby="trailer-title">
   <div class="trailer-head"><h2 id="trailer-title">婚禮預告</h2><button type="button" id="trailer-close" autofocus>關閉</button></div>
   <video id="trailer-video" controls playsinline preload="none" aria-label="婚禮預告"></video>
   <p id="trailer-error" role="status" hidden>暫時未能播放預告，你可以直接打開請柬。</p>
