@@ -143,7 +143,7 @@ function eventRow(e){
  const srcWarn=ts.some(t=>t.disputed)?'<div class="helpBox">人選有出入，請睇下方「當前分工」核實。</div>':'';
  const status=branchOff(e)?'未採用':e.status||'未列狀態';
  let body=srcWarn+(actions?'<div><b>當前分工</b>'+actions+'</div>':'');
- const historical=neutralEventNotes[e.id] && !change(e.id,'detail');
+ const historical=!e.useWorkbookDetail && neutralEventNotes[e.id] && !change(e.id,'detail');
  body+=defs([['地點',e.place],['確認狀態',e.status],['參與／已填名單',historical && !change(e.id,'who') ? '' : e.who],['流程做法',historical ? neutralEventNotes[e.id] : e.detail],['備註',e.note]]);
  if(historical)body+='<details class="inner"><summary>對照 Excel 原列參與及做法</summary>'+defs([['原列參與',baseline[e.id].who],['原列做法',baseline[e.id].detail]])+'</details>';
  if(e.id==='e3-11')body+='<div class="helpBox">'+esc(raw('settings').deadline)+'</div>';
