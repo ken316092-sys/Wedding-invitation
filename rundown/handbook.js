@@ -104,7 +104,7 @@ function memberType(t,name){
 }
 const catNames={item:'物資點算',trip:'車輛安排',av:'AV 提示',photo:'必拍清單',todo:'待辦事項',role:'崗位指派',handoff:'金器及人情',meta:'當日安排'};
 const navs=[['timeline','全日流程'],['person','人員分工'],['kit','執行清單'],['contact','聯絡人']];
-const specialKinds={car:'逐車配客',song:'背景歌單',event:'流程',task:'任務',contact:'聯絡人'};
+const specialKinds={crew:'人員名冊',car:'逐車配客',song:'背景歌單',event:'流程',task:'任務',contact:'聯絡人'};
 const kindName=k=>catNames[k]||specialKinds[k]||k;
 const phaseLabel=i=>phases[Number(i)-1]?.slice(3)||'';
 
@@ -194,21 +194,26 @@ function person(){
  const selected=data.crew.find(c=>c.name===ui.person);
  let top=title('人員分工','全日 '+tasks.length+' 項任務')+'<div class="personPanel panel"><label for="personSelect">按姓名篩選</label>'+chooser('personSelect',opts,ui.person,'按姓名篩選')+'</div>';
  if(selected){
-  const c=data.contact.find(c=>c.key===ui.person);
+  const c=raw(data.contact.find(c=>c.key===ui.person).id);
   const labels=data.role.map(r=>raw(r.id)).filter(r=>slots(r).some(k=>tokens(r[k]).includes(ui.person))).map(r=>r.name);
-  top+='<div class="panel"><strong>'+esc(contactLabel(ui.person))+'</strong>　<span class="mini">'+esc(c?.category||'')+'</span><p class="note">'+esc(labels.length?labels.join(' · '):'崗位人選待核實')+'</p></div>';
+  top+='<div class="panel"><strong>'+esc(contactLabel(ui.person))+'</strong>　<span class="mini">'+esc(c.category)+'</span><p class="note">'+esc(c.detail)+'</p><p class="note">'+esc(labels.join(' · '))+'</p></div>';
+ }
+ if(selected && !ui.search && ui.only==='all'){
+  const namedEvents=data.event.map(e=>raw(e.id)).filter(e=>tokens(e.who).includes(ui.person));
+  if(namedEvents.length)top+='<details class="panel"><summary>流程列名參與（'+namedEvents.length+'）</summary><div class="editActions">'+namedEvents.map(e=>button('jump',e.time+' '+e.title,'data-id="'+esc(e.id)+'"','linkBtn')).join('')+'</div></details>';
  }
  if(['New','Hang'].includes(ui.person) && raw('e3-10').status!=='已確認' && raw('e3-10').who.includes(ui.person))top+='<div class="helpBox">回男家同行名單亦列有你，對應崗位同分車仍待核實。 '+button('jump','查看車程','data-id="e3-10"','linkBtn')+'</div>';
  return top+'<div class="block tools">'+search('搜尋任務、崗位')+chooser('only',[['all','所有分工'],...(ui.person==='*'?[]:[['個人任務','個人任務'],['團隊任務','團隊任務']]),['pending','待確認／未分配']],ui.only,'分工篩選')+'</div>'+blockTitle('當日任務',matches.length+' 項')+board(matches.map(([t,l])=>taskCard(t,l)));
 }
 function contactPage(){
- const cs=data.contact.map(c=>raw(c.id)).filter(c=>textMatch([c.name,c.category,c.detail,c.phone]));
+ const cs=data.contact.map(c=>raw(c.id)).filter(c=>textMatch([c.name,c.category,c.detail,c.phone,c.marginNote]));
  return title('聯絡人','共 '+data.contact.length+' 個聯絡項目')+'<div class="tools">'+search('搜尋姓名、電話、職責')+'</div><div class="contactGrid">'+cs.map(c=>{
  const number=c.phone.replace(/[^+\d]/g,'');
- return '<article class="panel"><span class="typeTag">'+esc(c.category)+'</span><strong>'+esc(c.name)+'</strong><p class="note">'+esc(c.detail||'職責未填')+'</p>'+(['contact-13','contact-14','contact-15','contact-16'].includes(c.id)&&!change(c.id,'detail')?badge('原列職責待核實'):'')+(number?'<a class="tel" href="tel:'+number+'">'+esc(c.phone)+'</a>':'<span class="mini">電話未填</span>')+edit('contact',c.id)+'</article>';
+ return '<article class="panel"><span class="typeTag">'+esc(c.category)+'</span><strong>'+esc(c.name)+'</strong><p class="note">'+esc(c.detail||'職責未填')+'</p>'+(c.marginNote?'<details><summary>Excel 旁註（無欄名）</summary><p>'+esc(c.marginNote)+'</p></details>':'')+(number?'<a class="tel" href="tel:'+number+'">'+esc(c.phone)+'</a>':'<span class="mini">電話未填</span>')+edit('contact',c.id)+'</article>';
  }).join('')+'</div>'+(!cs.length?empty('搵唔到相符聯絡人。'):'');
 }
 const fieldsForSummary={
+ crew:['group','name','detail'],
  item:['time','title','when','checker'],trip:['code','dest','time','origin'],car:['code','number','driver','passengers'],av:['time','title','action','owner'],song:['order','title','artist','phase'],
  photo:['time','title','place','owner'],todo:['priority','title','owner','category'],role:['','name','p1','p2','p3'],handoff:['','title'],meta:['','venue']};
 const importantLong=new Set(['detail','note','source','remark','remarks','result','dispute','action','items','passengers','options','backup']);
@@ -236,13 +241,13 @@ function kit(){
  const k=ui.category, opts=Object.keys(catNames);
  const countFor=key=>key==='meta'?'外拍方案及地點':key==='handoff'?'金器及人情責任':data[key].length+(key==='item'?' 筆清點':' 項');
  let html=title('執行清單','按工作需要查閱')+'<div class="categoryGrid">'+opts.map(v=>'<button data-act="category" data-value="'+v+'" class="'+(v===k?'on':'')+'" aria-pressed="'+(v===k)+'">'+catNames[v]+'<small>'+esc(countFor(v))+'</small></button>').join('')+'</div>';
- let current=k;if(k==='trip'&&ui.group==='cars')current='car';if(k==='av'&&ui.group==='songs')current='song';
+ let current=k;if(k==='role'&&ui.group==='crew')current='crew';if(k==='trip'&&ui.group==='cars')current='car';if(k==='av'&&ui.group==='songs')current='song';
  let rows=data[current].map(r=>record(current,r.id));
  if(k==='item'){
   const checked=rows.filter(x=>x.status==='☑').length,delta=rows.filter(x=>x.status==='差異').length;
   html+=blockTitle('物資點算','已點 '+checked+' ／ '+rows.length+' · 差異 '+delta);
  }else html+=blockTitle(kindName(current));
- let choices=k==='item'?[['all','所有環節'],...Array.from(new Set(rows.map(r=>r.section))).map(s=>[s,s])]:k==='trip'?[['all','全日車程'],['cars','逐車配客']]:k==='av'?[['all','主 Cue'],['songs','背景歌單']]:null;
+ let choices=k==='role'?[['all','崗位指派'],['crew','人員名冊']]:k==='item'?[['all','所有環節'],...Array.from(new Set(rows.map(r=>r.section))).map(s=>[s,s])]:k==='trip'?[['all','全日車程'],['cars','逐車配客']]:k==='av'?[['all','主 Cue'],['songs','背景歌單']]:null;
  html+='<div class="tools">'+search('搜尋清單內容')+(choices?chooser('group',choices,ui.group,'清單篩選'):'')+'</div>';
  if(k==='item'&&ui.group!=='all')rows=rows.filter(r=>r.section===ui.group);
  rows=rows.filter(r=>textMatch(Object.keys(specs[current]).map(f=>r[f])));
