@@ -28,9 +28,9 @@
 @keyframes directArrival{from{opacity:1;transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) rotateY(90deg) rotate(var(--rot))}to{opacity:1;transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) rotateY(0deg) rotate(var(--rot))}}
 @media(prefers-reduced-motion:reduce){.stage.arriving .paper{animation:none!important}.envelope.direct-turn .envfront{transition:none!important}}
 
-.trailer-link{display:none;position:absolute;z-index:31;left:50%;top:8.5%;transform:translate(-50%,-50%);padding:8px 16px;min-height:44px;font:500 clamp(18px,2.6vw,20px)/1.4 system-ui;color:#684358;background:transparent;border:0;white-space:nowrap;cursor:pointer}
+.trailer-link{display:none;position:absolute;z-index:31;left:50%;top:8.5%;transform:translate(-50%,-50%);padding:8px 20px;min-height:44px;font:500 clamp(18px,2.6vw,20px)/1.4 system-ui;color:#58384F;background:#E8DCE4;border:1px solid #C6ADBD;border-radius:999px;white-space:nowrap;cursor:pointer}
 .stage.intro > .trailer-link{display:block}
-.trailer-link span{font-size:14px;color:#786753}
+.trailer-link span{font-size:14px;color:inherit}
 #trailer-dialog{padding:12px;border:1px solid #c7b49e;border-radius:16px;background:#fffaf3;color:#633e58;max-width:94vw;max-height:96dvh;text-align:center}
 #trailer-dialog::backdrop{background:#211a21dc}
 .trailer-head{display:flex;align-items:center;justify-content:space-between;gap:1em;margin-bottom:8px}
