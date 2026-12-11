@@ -40,7 +40,29 @@ async function connect() {
     } catch { editor = false; }
     page?.setEditor(editor);
   });
+  const guestList = collection(root,'receptionGuests');
   const api = {
+    watchGuests(next,fail) {
+      return onSnapshot(guestList,{includeMetadataChanges:true},snapshot=>{
+        if (!snapshot.metadata.hasPendingWrites) next(snapshot.docs.map(d=>({...d.data(),id:d.id})),!snapshot.metadata.fromCache);
+      },fail);
+    },
+    async changeGuest(id,field,value,expected) {
+      if (!['checked','note'].includes(field)) throw new Error('無效欄位。');
+      try {
+        await runTransaction(db,async tx=>{
+          const ref=doc(guestList,id), snapshot=await tx.get(ref);
+          if (!snapshot.exists()) throw new Error('賓客名單已更新，請重新整理。');
+          const current=snapshot.data()[field];
+          if(current===value)return;
+          if(current!==expected)throw new Error('其他人啱啱更新咗呢項資料，請重新打開核對。');
+          tx.update(ref,{[field]:value});
+        });
+      } catch(error) {
+        if(error.code)throw new Error('未能儲存，請檢查網絡再試。');
+        throw error;
+      }
+    },
     async login(pin) {
       const bytes = new TextEncoder().encode(project + '/editor/' + pin);
       const digest = new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
