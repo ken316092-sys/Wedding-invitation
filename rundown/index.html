@@ -22,6 +22,49 @@
 .dashboardJump{display:block;width:100%;padding:0;text-align:left;font-weight:650;font-variant-numeric:tabular-nums;color:var(--green)}
 .dashboardJump:hover{text-decoration:underline}
 @media(max-width:730px){.dashboard{margin-bottom:19px}.dashboard h2{font-size:21px}.dashboardFacts{grid-template-columns:1fr}.dashboardFacts dl{padding:4px 12px}.dashboardFacts dl+dl{border-left:0;border-top:1px solid var(--line)}.dashboardFacts dl>div{padding:5px 0}}
+/* Scanning the day: time in ink blue, assignments grouped by team. */
+.board{background:transparent;border:0;border-radius:0;overflow:visible;display:grid;gap:9px}
+.board>.row{background:var(--paper);border:1px solid #d8dcd7;border-radius:12px;overflow:hidden}
+.row>summary{grid-template-columns:100px minmax(0,1fr) 9px;gap:16px;align-items:start;padding:14px 17px}
+.row>summary::after{align-self:center}
+.rowInfo{min-width:0}
+.rowTitle{font-size:18px;color:#182f2c;font-weight:720}
+.under{margin-top:4px;line-height:1.4}
+.time{font:650 14px/1.4 system-ui,sans-serif;color:#4e605c}
+.clockTime,.inlineTime{background:#1f4061;color:white;border-radius:7px;font:700 15px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.clockTime{display:inline-block;justify-self:start;max-width:100%;padding:6px 9px;overflow-wrap:anywhere}
+.clockTime b{font-size:19px;line-height:1.15}
+.timeEnd{display:block;margin-top:3px;color:#e3edf6;font-weight:550;font-size:13px}
+.inlineTime{padding:2px 7px}
+.peopleLine{display:flex;align-items:baseline;gap:4px 5px;flex-wrap:wrap;line-height:1.35;margin-top:7px}
+.peopleLabel{font-size:12px;font-weight:650;color:#535f59;margin-right:1px}
+.peopleLabel:empty{display:none}
+.personTag{display:inline-block;max-width:100%;padding:2px 7px;font-size:13px;font-weight:650;line-height:1.45;border-radius:5px;overflow-wrap:anywhere;color:#454851;background:#eeedf1;border-left:3px solid #87818e}
+.tone-couple{color:#742941;background:#f9e1e7;border-color:#b34d70}
+.tone-brothers{color:#19486c;background:#deecf7;border-color:#4781ae}
+.tone-sisters{color:#663577;background:#f1e3f5;border-color:#a06cb0}
+.tone-staff{color:#155c53;background:#dcf0e9;border-color:#458e7a}
+.tone-family{color:#734412;background:#f9ebd5;border-color:#b58344}
+.tone-team{color:#394e59;background:#e3ebee;border-color:#738993}
+.contactGrid .personTag,.personPanel + .panel strong .personTag{font-size:17px;padding:3px 9px}
+.phaseName{border-radius:4px;padding:1px 5px;font-size:12px}
+.phase-1{color:#7b491b;background:#faecdb}
+.phase-2{color:#703951;background:#f6e7ef}
+.phase-3{color:#185b55;background:#dff1eb}
+.phase-4{color:#55486e;background:#ede9f7}
+.phase-5{color:#42365c;background:#e5def1}
+.flag{border-radius:14px;padding:2px 8px;font-size:12px}
+.dashboardFacts dl+dl{background:#eff4f9}
+.dashboardJump{color:#1f4061;font-weight:750}
+.dashboardFacts dl+dl>div:nth-child(2) .dashboardJump{color:#8f3835}
+@media(max-width:730px){
+  .row>summary{grid-template-columns:68px minmax(0,1fr) 7px;gap:9px;padding:12px 10px}
+  .clockTime{padding:6px 7px;font-size:13px}
+  .clockTime b{font-size:17px}
+  .timeEnd{font-size:12px}
+  .rowTitle{font-size:17px;line-height:1.35}
+}
+.colourKey{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 12px}.colourKey .personTag{font-size:12px}
 </style>
 </head><body>
 <div class="shell">
