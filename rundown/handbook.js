@@ -9,7 +9,9 @@ const on=(el,type,fn,capture=false)=>el.addEventListener(type,fn,{capture,signal
 const baseline = Object.fromEntries(Object.values(data).flat().map(row => [row.id,row]));
 const roleByName = Object.fromEntries(data.role.map(r => [r.name,r.id]));
 let changes={}, revisions={}, lastEdit='', cached=false;
-const ui={tab:location.hash==='#checkin'?'checkin':'timeline',phase:'all',person:'*',category:'item',group:'all',search:'',limit:45,staff:initialEditor,only:'all',open:new Set()};
+const linkedTabs=['checkin','floorplan'];
+const initialTab=location.hash.slice(1);
+const ui={tab:linkedTabs.includes(initialTab)?initialTab:'timeline',phase:'all',person:'*',category:'item',group:'all',search:'',limit:45,staff:initialEditor,only:'all',open:new Set()};
 const icons={
  timeline:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M7 14h3m3 0h4M7 17h3"/>',
  person:'<circle cx="9" cy="8" r="3.3"/><path d="M2 21v-2a7 7 0 0 1 14 0v2m1-16a3.5 3.5 0 0 1 0 7m2 3a6 6 0 0 1 3 5"/>',
@@ -106,7 +108,8 @@ function memberType(t,name){
 const catNames={item:'物資點算',trip:'車輛安排',av:'AV 提示',photo:'必拍清單',todo:'待辦事項',role:'崗位指派',handoff:'金器及人情',meta:'當日安排'};
 const desk=receptionDesk(api,esc,notify);
 icons.checkin='<path d="M4 12l5 5L20 6"/>';
-const navs=[['timeline','全日流程'],['person','人員分工'],['kit','執行清單'],['contact','聯絡人'],['checkin','簽到表']];
+icons.floorplan='<path d="M3 21V3h18v18H3zm0-10h8m0-8v8m10 4h-8v6"/>';
+const navs=[['timeline','全日流程'],['person','人員分工'],['kit','執行清單'],['contact','聯絡人'],['checkin','簽到表'],['floorplan','席位圖']];
 const specialKinds={crew:'人員名冊',car:'逐車配客',song:'背景歌單',event:'流程',task:'任務',contact:'聯絡人'};
 const kindName=k=>catNames[k]||specialKinds[k]||k;
 const phaseLabel=i=>phases[Number(i)-1]?.slice(3)||'';
@@ -291,6 +294,10 @@ function kit(){
  if(ui.limit<n)html+=button('more','顯示更多（餘下 '+(n-ui.limit)+' 項）','','secondary more');
  return html;
 }
+function floorplan(){
+ return '<section class="floorplan" aria-labelledby="floorplanTitle"><div class="floorplanHead"><h2 id="floorplanTitle">婚宴席位圖</h2><a href="./seating-plan.pdf" target="_blank" rel="noopener">開啟原版 PDF</a></div>'+
+   '<img src="./seating-plan.webp" width="1698" height="2400" alt="美高梅 Fantasy Box 婚宴席位圖，包括舞台、各枱位置、新人進場路線，以及男家同女家嘅枱號對照。"></section>';
+}
 function niceDate(iso){return new Date(iso).toLocaleString('zh-HK',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})}
 function render(){
  $('#heroVenue').textContent=raw('settings').venue;
@@ -299,7 +306,7 @@ function render(){
  document.querySelectorAll('.staffLabel').forEach(el=>el.textContent=ui.staff?'工作人員選單':'工作人員入口');
  $('#mode').innerHTML=(ui.staff?'<div class="modeBar"><span>工作人員模式</span>'+button('logout','鎖定','','quiet')+'</div>':'')+(cached?'<div class="notice">正在重新連線，畫面保留上次收到嘅流程。</div>':'');
  if(ui.tab==='checkin')desk.mount($('#main'));
- else {desk.detach();$('#main').innerHTML=({timeline,person,kit,contact:contactPage}[ui.tab])()}
+ else {desk.detach();$('#main').innerHTML=({timeline,person,kit,contact:contactPage,floorplan}[ui.tab])()}
  $('#localState').textContent=lastEdit?'最近更新 · '+niceDate(lastEdit):'已連接 · 婚禮當日流程';
 }
 
@@ -405,7 +412,7 @@ async function saveForm(form){
 }
 function switchTab(tab){
  const url=new URL(location.href);
- if(tab==='checkin')url.hash='checkin';else if(url.hash==='#checkin')url.hash='';
+ if(linkedTabs.includes(tab))url.hash=tab;else if(linkedTabs.includes(url.hash.slice(1)))url.hash='';
  if(url.href!==location.href)history.replaceState(null,'',url);
  if(tab==='person' && ui.tab!=='person'){ui.person='*';ui.only='all'}ui.tab=tab;ui.search='';ui.limit=45;ui.open.clear();render();window.scrollTo({top:0,behavior:'instant'})}
 function showPlan(){
